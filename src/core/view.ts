@@ -49,7 +49,7 @@ export class PinaxView extends ItemView {
     const attempt = (): void => {
       // defer while the user is typing inside this view
       const active = activeDocument.activeElement;
-      if (active instanceof HTMLElement && this.containerEl.contains(active)
+      if (active?.instanceOf(HTMLElement) && this.containerEl.contains(active)
         && ["INPUT", "TEXTAREA", "SELECT"].includes(active.tagName)) {
         window.setTimeout(attempt, 500);
         return;

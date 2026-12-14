@@ -22,6 +22,7 @@ export function setupDom() {
   globalThis.localStorage = window.localStorage;
   globalThis.activeDocument = window.document;
   globalThis.activeWindow = window;
+  window.Node.prototype.instanceOf = function (type) { return this instanceof type; };
   globalThis.createSvg = (tag) => window.document.createElementNS("http://www.w3.org/2000/svg", tag);
   globalThis.DOMParser = window.DOMParser;
   globalThis.getComputedStyle = window.getComputedStyle.bind(window);

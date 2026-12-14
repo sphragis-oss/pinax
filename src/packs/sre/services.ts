@@ -134,7 +134,7 @@ export const servicesWidget: WidgetSpec = {
     void rebuild();
     if (autoOn) {
       // skip probes while the window is hidden; no docker/HTTP churn in the background
-      timer = window.setInterval(() => { if (!document.hidden) void rebuild(); }, 15000);
+      timer = window.setInterval(() => { if (!activeDocument.hidden) void rebuild(); }, 15000);
     }
     return () => { if (timer !== null) window.clearInterval(timer); };
   },
