@@ -4,6 +4,8 @@ All notable changes to pinax are documented here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-14
+
 ### Added
 
 - `ember` theme (warm near-black, terracotta accent), now the default.
@@ -21,6 +23,14 @@ All notable changes to pinax are documented here. The format follows [Keep a Cha
 - `sre.tasks` redesigned as a directives list. Only open checkboxes count as tasks; plain bullets are read from the newest daily note only, so old intents no longer pile up. Newest first, no per-project group headers: each row is a two-line clamped text with a source label and an age (`today`, `7d`, `3w`, `2mo`). The first `limit` rows show (default 8), the rest fold under "N more", and anything older than `staleDays` (default 30) folds under "stale". Done items are no longer listed.
 
 - `rubric.brain`: optional `stateDir` pane setting. Reads one JSON file per agent session (`state`, `tool`, `ts`) and shows Idle / Working / Waiting chips with a session count; the cloud spins faster while working and the glow pulses while waiting. Stale sessions (over 12 hours, or working with no update for 30 minutes) are ignored or treated as idle.
+
+### Fixed
+
+- Typing guard and the `sre.services` hidden-window check now work in popout windows.
+
+### Security
+
+- Dev dependencies updated for cross-spawn, brace-expansion, fast-uri and js-yaml advisories. The shipped plugin had none.
 
 ## [0.1.9] - 2026-08-23
 
