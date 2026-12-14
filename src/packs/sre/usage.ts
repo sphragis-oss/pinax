@@ -227,8 +227,30 @@ function renderLineChart(parent: HTMLElement, points: { label: string; value: nu
   parent.appendChild(svg);
 }
 
+// rail-sized: one cost figure and a cost-per-day line, in the stat markup
+async function renderCompact(el: HTMLElement, ctx: WidgetContext): Promise<void> {
+  const days = Math.min(90, Math.max(1, Number(ctx.pane.days) || 7));
+  const box = el.createDiv({ cls: "px-stat" });
+  const value = box.createDiv({ text: "…", cls: "px-stat-value cc-num" });
+  box.createDiv({ text: String(ctx.pane.title ?? `CLAUDE USAGE · ${days}D`), cls: "px-stat-label" });
+  const sub = box.createDiv({ cls: "px-stat-delta" });
+  if (!Platform.isDesktopApp) { value.setText("n/a"); sub.setText("desktop only"); return; }
+  let agg: WindowAgg | null;
+  try { agg = await aggregateWindow(days); }
+  catch (err) { value.setText("n/a"); sub.setText(`read error: ${String(err)}`); return; }
+  if (!agg || agg.bucket.sessions === 0) { value.setText("$0"); sub.setText(`no local sessions in ${days}d`); return; }
+  value.setText("$" + agg.bucket.estCostUsd.toFixed(0));
+  value.title = "API-equivalent estimate at public rates; your plan bills a flat rate.";
+  sub.setText(`${agg.bucket.sessions} sessions · ${fmtTokens(agg.bucket.total)} tok · ${agg.bucket.cacheHitPct}% cache`);
+  if (days > 1) {
+    renderLineChart(box, agg.perDay.map((d) => ({ label: d.date, value: d.cost })));
+    box.querySelector("svg")?.classList.add("px-stat-spark");
+  }
+}
+
 export const usageWidget: WidgetSpec = {
-  render(el: HTMLElement, ctx: WidgetContext): void {
+  render(el: HTMLElement, ctx: WidgetContext): void | Promise<void> {
+    if (ctx.pane.compact === true) return renderCompact(el, ctx);
     let usageDays = 7;
     let usageSort: "total" | "cost" | "output" = "total";
 

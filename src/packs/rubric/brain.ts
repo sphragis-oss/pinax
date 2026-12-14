@@ -102,6 +102,13 @@ function accentRgb(el: HTMLElement): [number, number, number] {
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
 
+function hueOf([r, g, b]: [number, number, number]): number {
+  const max = Math.max(r, g, b), d = max - Math.min(r, g, b);
+  if (d === 0) return 0;
+  const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return (h * 60 + 360) % 360;
+}
+
 interface RingItem { title: string; icon: string; path: string; url: string; }
 
 function ringItems(ctx: WidgetContext, folder: string, max: number): RingItem[] {
@@ -171,6 +178,7 @@ export const brainWidget: WidgetSpec = {
     const heading = typeof pane.heading === "string" ? pane.heading : "";
     const subtitle = typeof pane.subtitle === "string" ? pane.subtitle : "";
     const stateDir = typeof pane.stateDir === "string" ? pane.stateDir : "";
+    const mono = pane.tint === "accent";
 
     let graph: GraphJson;
     try {
@@ -268,7 +276,9 @@ export const brainWidget: WidgetSpec = {
     const geometry = (): { w: number; h: number; cx: number; cy: number; R: number } => {
       const w = canvas.clientWidth;
       const h = canvas.clientHeight;
-      return { w, h, cx: w / 2, cy: h * 0.53, R: Math.min(w, h) * 0.37 * zoom };
+      // a heading sits under the cloud, so the cloud moves up and shrinks to clear it
+      const titled = heading !== "";
+      return { w, h, cx: w / 2, cy: h * (titled ? 0.42 : 0.53), R: Math.min(w, h) * (titled ? 0.31 : 0.37) * zoom };
     };
 
     // rotate around Y, project, sort back-to-front, shade by depth
@@ -287,8 +297,9 @@ export const brainWidget: WidgetSpec = {
 
       const [ar, ag, ab] = accentRgb(wrap);
       const glow = g.createRadialGradient(cx, cy, 0, cx, cy, R * 1.05);
-      const glowA = agent.state === "working" ? 0.14
-        : agent.state === "waiting" && !reduceMotion ? 0.07 + 0.09 * (0.5 + 0.5 * Math.sin(now * 3)) : 0.07;
+      const aHue = hueOf([ar, ag, ab]);
+      const glowA = agent.state === "working" ? 0.2
+        : agent.state === "waiting" && !reduceMotion ? 0.12 + 0.09 * (0.5 + 0.5 * Math.sin(now * 3)) : 0.12;
       glow.addColorStop(0, `rgba(${ar}, ${ag}, ${ab}, ${glowA})`);
       glow.addColorStop(1, "rgba(0, 0, 0, 0)");
       g.fillStyle = glow;
@@ -317,7 +328,7 @@ export const brainWidget: WidgetSpec = {
       for (const [a, b] of edges) {
         const pa = points[a], pb = points[b];
         const d = (pa.depth + pb.depth) / 2;
-        g.strokeStyle = `hsla(${pa.hue}, 55%, 62%, ${0.03 + 0.09 * d})`;
+        g.strokeStyle = `hsla(${mono ? aHue : pa.hue}, 55%, 62%, ${0.05 + 0.16 * d})`;
         g.beginPath();
         g.moveTo(pa.sx, pa.sy);
         g.lineTo(pb.sx, pb.sy);
@@ -332,17 +343,18 @@ export const brainWidget: WidgetSpec = {
           g.fillRect(p.sx, p.sy, 1.1, 1.1);
           continue;
         }
+        const hue = mono ? aHue : p.hue;
         const size = p.size * (0.55 + 0.65 * d);
         let alpha = 0.30 + 0.62 * d;
         if (p.tw >= 0 && !reduceMotion) alpha *= 0.70 + 0.30 * Math.sin(now * 2.2 + p.tw);
         if (d > 0.6) {
-          g.fillStyle = `hsla(${p.hue}, 68%, ${p.light}%, ${0.10 + 0.08 * d})`;
+          g.fillStyle = `hsla(${hue}, 68%, ${p.light}%, ${0.10 + 0.08 * d})`;
           g.beginPath();
           g.arc(p.sx, p.sy, size * 2.7, 0, Math.PI * 2);
           g.fill();
         }
         const lit = p === hover ? 88 : p.light + 14 * d;
-        g.fillStyle = `hsla(${p.hue}, 70%, ${lit}%, ${p === hover ? 1 : alpha})`;
+        g.fillStyle = `hsla(${hue}, 70%, ${lit}%, ${p === hover ? 1 : alpha})`;
         g.beginPath();
         g.arc(p.sx, p.sy, p === hover ? size + 1.6 : size, 0, Math.PI * 2);
         g.fill();

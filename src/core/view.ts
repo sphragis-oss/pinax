@@ -37,6 +37,12 @@ export class PinaxView extends ItemView {
     this.disposeRegistryHook = null;
   }
 
+  // 100vh includes Obsidian's own chrome, so the stage is sized from the view itself
+  onResize(): void {
+    const root = this.containerEl.children[1] as HTMLElement | undefined;
+    if (root && root.clientHeight > 0) root.setCssProps({ "--px-view-h": `${root.clientHeight}px` });
+  }
+
   queueRender(): void {
     if (this.renderQueued) return;
     this.renderQueued = true;
@@ -96,6 +102,7 @@ export class PinaxView extends ItemView {
     if (this.app.loadLocalStorage("cc-density") === "compact") root.addClass("cc-density-compact");
     else root.removeClass("cc-density-compact");
     root.setAttribute("data-cc-theme", currentTheme(this.app).id);
+    this.onResize();
 
     (this.leaf as unknown as { updateHeader?: () => void }).updateHeader?.();
 

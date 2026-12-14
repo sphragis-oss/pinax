@@ -2904,6 +2904,7 @@ textarea.px-form-input { min-height: 70px; resize: vertical; }
   white-space: nowrap;
   color: var(--foreground-bright);
   cursor: pointer;
+  text-decoration: none;
 }
 .cc-pr-title:hover { color: var(--accent); }
 .cc-pr-date {
@@ -3051,18 +3052,21 @@ textarea.px-form-input { min-height: 70px; resize: vertical; }
 
 /* stage: rails around a center that fills the viewport */
 .cc-root .px-zones {
-  grid-template-columns: minmax(340px, 3fr) minmax(0, 8fr) minmax(340px, 3fr);
-  gap: 32px;
-  min-height: calc(100vh - 140px);
+  grid-template-columns: minmax(300px, 1fr) minmax(0, 4fr) minmax(340px, 1.1fr);
+  gap: 40px;
+  min-height: calc(var(--px-view-h, 100vh) - 124px);
 }
+.cc-root .px-zone .cc-sched-item { grid-template-columns: 72px auto minmax(0, 1fr); padding: 6px 0; }
+.cc-root .px-zone .cc-sched-time { white-space: nowrap; }
+.cc-root .px-zone .cc-sched-desc { text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cc-root .px-zone { gap: 22px; }
 .cc-root .px-zone .px-pane-body { overflow-x: hidden; }
 .cc-root .px-brain { border: 0; border-radius: 0; background: transparent; }
-.cc-root .px-brain-fill { height: calc(100vh - 160px); min-height: 560px; }
-.cc-root .px-brain__head { top: auto; bottom: 88px; }
+.cc-root .px-brain-fill { height: calc(var(--px-view-h, 100vh) - 124px); min-height: 560px; }
+.cc-root .px-brain__head { top: auto; bottom: 62px; }
 .cc-root .px-brain__title {
   font-family: var(--font-display);
-  font-size: 44px;
+  font-size: clamp(28px, 2.6vw, 44px);
   font-weight: 400;
   letter-spacing: 0.34em;
   padding-left: 0.34em;

@@ -36,11 +36,13 @@ function sparkline(el: HTMLElement, points: number[]): void {
   const svg = createSvg("svg");
   svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
   svg.classList.add("px-stat-spark");
+  svg.setAttribute("preserveAspectRatio", "none");
   const line = createSvg("polyline");
   line.setAttribute("points", coords);
   line.setAttribute("fill", "none");
   line.setAttribute("stroke", "currentColor");
   line.setAttribute("stroke-width", "1.5");
+  line.setAttribute("vector-effect", "non-scaling-stroke");
   svg.appendChild(line);
   el.appendChild(svg);
 }

@@ -11,7 +11,7 @@
 
 **pinax** (πίναξ, an ancient board/panel - literally a dashboard) is a domain-agnostic, LLM-buildable dashboard framework for Obsidian. You describe the dashboard you want; a config file (`profile.json`) renders it on top of the notes you already have. No code, no rebuild, no assumptions about your vault.
 
-The same codebase ships four profiles with zero code difference: an SRE command center, the full multi-tab "The Helm" dashboard it was seeded from, a reading tracker, and the zones-layout "Rubric" command center. That is the point: pinax is a framework, not an app.
+The same codebase ships five profiles with zero code difference: an SRE command center, the full multi-tab "The Helm" dashboard it was seeded from, a reading tracker, the zones-layout "Rubric" command center, and its HUD variant with a vitals rail. That is the point: pinax is a framework, not an app. One chrome, an open HUD composition with hairlines and display type, carries every profile; themes only change the palette.
 
 ![Pinax demo: mark a task done from the board, undo it, quick-capture into today's note, then watch an external edit live-refresh the dashboard](docs/demo.gif)
 
